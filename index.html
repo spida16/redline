@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>RedLine</title>
+<meta name="description" content="RedLine, a workout tracker: import plans from Excel and tick off every set.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+</head>
+<body>
+<div class="app">
+
+  <!-- SIGN IN -->
+  <section id="v-auth" class="view hidden">
+    <div class="top"><p class="brand"><b>RED</b>LINE</p></div>
+    <p class="sub" id="au-sub"></p>
+    <form id="au-form">
+      <div id="au-namebox"><label for="au-name">Name</label>
+      <input type="text" id="au-name" autocomplete="given-name" maxlength="30"></div>
+      <label for="au-email">E-mail</label>
+      <input type="email" id="au-email" autocomplete="email" required>
+      <label for="au-pass">Password</label>
+      <input type="password" id="au-pass" required>
+      <p class="msg" id="au-msg" role="alert"></p>
+      <button class="btn wide" id="au-go"></button>
+    </form>
+    <p class="hint" id="au-privacy">Your workouts are visible to you, to a coach you accept, and to the app admin.</p>
+    <button class="linkbtn" id="au-switch"></button>
+  </section>
+
+  <!-- HOME -->
+  <section id="v-home" class="view hidden">
+    <div class="top"><p class="brand"><b>RED</b>LINE</p>
+      <button class="who" id="who-btn" aria-label="Switch person"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg><span id="who-name">Me</span></button></div>
+    <p class="sub">Plans, notes and meals in one place.</p>
+    <div class="tiles">
+      <button class="tile corner" data-go="workouts" id="t-workouts">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12"/></svg>
+        <div><strong>Workouts</strong><span id="w-count">Your uploaded plans</span></div>
+      </button>
+      <button class="tile corner" data-go="notes" id="t-notes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h3"/></svg>
+        <div><strong>Notes</strong><span>Coming next</span></div>
+      </button>
+      <button class="tile corner" data-go="meals" id="t-meals">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 0-3 3-3 7h3v11"/></svg>
+        <div><strong>Meals</strong><span>Coming next</span></div>
+      </button>
+    </div>
+  </section>
+
+  <!-- WORKOUTS LIST -->
+  <section id="v-workouts" class="view hidden">
+    <header>
+      <button class="icon back" aria-label="Back to menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h1>Workouts</h1>
+      <button class="icon plus" id="add-btn" aria-label="Add workout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+    </header>
+    <p class="meta" id="w-for"></p>
+    <div class="list" id="w-list"></div>
+    <p class="note" id="store-note"></p>
+  </section>
+
+  <!-- ADD WORKOUT -->
+  <section id="v-add" class="view hidden">
+    <header>
+      <button class="icon" id="add-back" aria-label="Back to workouts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h1>New workout</h1>
+    </header>
+    <label for="w-name">Name</label>
+    <input type="text" id="w-name" placeholder="e.g. Push / Pull / Legs" autocomplete="off">
+    <label class="drop corner" id="drop" for="w-file">
+      <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#e10600" stroke-width="2" stroke-linecap="round"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg>
+      <strong id="drop-title">Choose an Excel file</strong>
+      <span id="drop-sub">.xlsx, .xls or .csv</span>
+    </label>
+    <input type="file" id="w-file" accept=".xlsx,.xls,.xlsm,.csv,.ods" class="hidden">
+    <div id="preview"></div>
+    <p class="msg" id="add-msg"></p>
+    <div class="actions">
+      <button class="btn ghost" id="add-cancel">Cancel</button>
+      <button class="btn" id="add-save" disabled>Save workout</button>
+    </div>
+  </section>
+
+  <!-- BUILD / EDIT WORKOUT -->
+  <section id="v-build" class="view hidden">
+    <header>
+      <button class="icon" id="b-back" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h1 id="b-title">New workout</h1>
+    </header>
+    <label for="b-name">Name</label>
+    <input type="text" id="b-name" placeholder="e.g. Speed &amp; power session" autocomplete="off">
+    <p class="hint">Parts with no exercises are left out when you save. Parts named "Block A", "Block B" and so on number their exercises A1, A2...</p>
+    <div id="b-secs"></div>
+    <button class="btn ghost wide" id="b-addsec">+ Add part</button>
+    <label for="b-notes" style="margin-top:22px">Session notes</label>
+    <textarea id="b-notes" rows="3" placeholder="One note per line"></textarea>
+    <p class="msg" id="b-msg"></p>
+    <div class="actions">
+      <button class="btn ghost" id="b-cancel">Cancel</button>
+      <button class="btn" id="b-save">Save workout</button>
+    </div>
+  </section>
+
+  <!-- PLAN (several days) -->
+  <section id="v-plan" class="view hidden">
+    <header>
+      <button class="icon" id="plan-back" aria-label="Back to workouts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h1 id="plan-title"></h1>
+      <button class="icon danger" id="plan-del" aria-label="Delete plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+    </header>
+    <p class="meta" id="plan-desc"></p>
+    <p class="pick">Pick a day</p>
+    <div class="list" id="plan-days"></div>
+    <div id="plan-notes"></div>
+  </section>
+
+  <!-- WORKOUT DETAIL -->
+  <section id="v-detail" class="view hidden">
+    <header>
+      <button class="icon" id="det-back" aria-label="Back to workouts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h1 id="det-title"></h1>
+      <button class="icon" id="det-edit" aria-label="Edit workout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>
+      <button class="icon danger" id="det-del" aria-label="Delete workout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+    </header>
+    <p class="meta" id="det-meta"></p>
+    <div class="tabs" id="det-tabs" role="tablist"></div>
+    <div id="det-table"></div>
+  </section>
+
+  <!-- PLACEHOLDERS -->
+  <section id="v-notes" class="view hidden">
+    <header><button class="icon back" aria-label="Back to menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Notes</h1></header>
+    <div class="empty corner"><strong>Notes are coming next</strong>This screen is a placeholder for now.</div>
+  </section>
+  <section id="v-meals" class="view hidden">
+    <header><button class="icon back" aria-label="Back to menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Meal tracking</h1></header>
+    <div class="empty corner"><strong>Meal tracking is coming next</strong>This screen is a placeholder for now.</div>
+  </section>
+</div>
+
+<div class="dlg sheet hidden" id="whomenu"><div class="box corner">
+  <p class="sheettitle">Who's training?</p>
+  <div id="who-list"></div>
+  <div id="who-local">
+  <label for="who-new">Add a person</label>
+  <div class="addrow"><input type="text" id="who-new" placeholder="e.g. Mom" autocomplete="off"><button class="btn" id="who-add">Add</button></div>
+  </div>
+  <label for="who-me" style="margin-top:14px">Your own name (optional)</label>
+  <div class="addrow"><input type="text" id="who-me" placeholder="Me" autocomplete="off"><button class="btn ghost" id="who-me-save">Save</button></div>
+  <p class="msg" id="who-msg"></p>
+  <div id="who-account" class="hidden">
+    <label for="inv-link">Add workouts for someone else</label>
+    <div class="addrow"><input type="text" id="inv-link" readonly><button class="btn" id="inv-send">Send</button></div>
+    <p class="hint">Send them this link. Once they sign in and agree, they show up in the list above.</p>
+    <div id="coach-box" class="hidden"><label>Who can add workouts for you</label><div id="coach-list"></div></div>
+    <div class="account"><span id="acc-email"></span><button class="btn ghost" id="acc-out">Sign out</button></div>
+  </div>
+  <div class="actions"><button class="btn ghost" id="who-close">Done</button></div>
+</div></div>
+<div class="dlg sheet hidden" id="addmenu"><div class="box corner">
+  <p class="sheettitle">Add a workout</p>
+  <button class="opt" id="am-build"><strong>Create in the app</strong><span>Warm-up, blocks, finisher and cool-down, ready to fill in</span></button>
+  <button class="opt" id="am-import"><strong>Import from Excel</strong><span>Pick an .xlsx, .xls or .csv plan</span></button>
+  <div class="actions"><button class="btn ghost" id="am-close">Cancel</button></div>
+</div></div>
+<div class="dlg hidden" id="dlg"><div class="box corner"><p id="dlg-text"></p><div class="actions"><button class="btn ghost" id="dlg-no">Cancel</button><button class="btn" id="dlg-yes">Delete</button></div></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
